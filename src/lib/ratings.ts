@@ -44,7 +44,7 @@ export function mergeComputedRatings(ratings: ComputedRatings, fallback?: Partia
 
 export function formatRating(value: number | null | undefined, max = RATING_MAX) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
-  const safe = clampRating(value, 0, RATING_MAX)
+  const safe = clampRating(value, 0, max)
   return String(Math.round(safe))
 }
 
