@@ -58,7 +58,7 @@ export function parseLocation(address: string | null | undefined): PlaceLocation
     if (!state) continue
     const city = i > 0 ? parts[i - 1] : null
     return {
-      city,
+      city: city && !/^\d/.test(city) ? city : null,
       state: state.name,
       stateCode: state.code,
       stateSlug: stateSlugFor(state.name),
