@@ -32,5 +32,5 @@ export function groupByCity<T>(entries: Array<{ place: T; city: string | null }>
     const key = city ?? 'Other places'
     cities.set(key, [...(cities.get(key) ?? []), place])
   }
-  return [...cities.entries()].sort((a, b) => b[1].length - a[1].length || b[0].localeCompare(a[0]))
+  return [...cities.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
 }
