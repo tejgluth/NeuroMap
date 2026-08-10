@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    height: 100%;
+  }
+
+  body {
+    height: 100%;
+    @apply bg-white font-sans text-base text-ink-700 antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply text-balance font-semibold text-ink-900;
+  }
+
+  p, li, dd {
+    @apply text-pretty;
+  }
+
+  a {
+    @apply text-brand-700 underline decoration-brand-200 decoration-2 underline-offset-4 hover:decoration-brand-600;
+  }
+
+  ::selection {
+    @apply bg-brand-200;
+  }
+
+  *:focus-visible {
+    @apply outline-none ring-2 ring-brand-600 ring-offset-2 ring-offset-white;
+  }
+}
+
+/* Leaflet */
+.leaflet-container {
+  font: inherit;
+}
+
+.leaflet-container a:not([class]) {
+  color: #22707a;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  color: #2b4d61;
+  box-shadow: 0 8px 24px rgb(28 52 68 / 0.16);
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+}
+
+.leaflet-popup-content {
+  margin: 16px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.leaflet-popup-content p {
+  margin: 0;
+}
+
+.leaflet-control-zoom a {
+  color: #1c3444;
+  text-decoration: none;
+}
