@@ -32,6 +32,7 @@ export default function Footer() {
             <ul className="space-y-2">
               {[
                 { to: '/map', label: 'Find Places' },
+                { to: '/places', label: 'Places by State' },
                 { to: '/add-review', label: 'Add a Review' },
                 { to: '/about', label: 'About NeuroMaps' },
                 { to: '/contact', label: 'Contact Us' },

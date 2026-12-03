@@ -2,6 +2,7 @@ import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
 
+import Seo from '../components/seo/Seo'
 import Container from '../components/ui/Container'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { hasRetriedCurrentUrl, markCurrentUrlRetried } from '../lib/assetRecovery'
@@ -68,6 +69,7 @@ export default function ErrorPage() {
 
   return (
     <main className="min-h-dvh bg-sand-50 py-20">
+      <Seo title={title} noindex />
       <Container>
         <div className="mx-auto max-w-lg rounded-3xl border border-ink-100 bg-white p-8 text-center shadow-sm">
           <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">

@@ -11,6 +11,7 @@ import {
 import { Link, useSearchParams, useParams } from 'react-router-dom'
 
 import CategoryBadge from '../components/places/CategoryBadge'
+import Seo from '../components/seo/Seo'
 import RatingsBreakdown from '../components/places/RatingsBreakdown'
 import ReviewCard from '../components/places/ReviewCard'
 import Container from '../components/ui/Container'
@@ -22,6 +23,8 @@ import { useReviews, useDeleteReview, useReportReview, dbReviewToLegacy } from '
 import { useFavorites } from '../hooks/useFavorites'
 import { useAuth } from '../contexts/AuthContext'
 import { cn } from '../lib/cn'
+import { parseLocation } from '../lib/locations'
+import { placeJsonLd, placeSeoDescription, placeSeoTitle, type PlaceSeoInput } from '../lib/placeSeo'
 
 function PlanningCard({
   icon: Icon,
@@ -76,6 +79,7 @@ export default function PlacePage() {
   if (!place) {
     return (
       <div className="py-16">
+        <Seo title="Place not found" noindex />
         <Container>
           <Card className="p-10 text-center">
             <h1 className="text-xl font-semibold text-ink-900">Place not found</h1>
@@ -95,6 +99,17 @@ export default function PlacePage() {
   }
 
   const ratings = place.computedRatings
+  const location = parseLocation(place.address)
+  const seoInput: PlaceSeoInput = {
+    slug: place.slug,
+    name: place.name,
+    categoryId: place.categoryId,
+    address: place.address,
+    lat: place.coordinates.lat,
+    lng: place.coordinates.lng,
+    shortDescription: place.shortDescription,
+    sensoryOverview: place.sensoryOverview,
+  }
   const reviewed = searchParams.get('reviewed') === '1'
   const hasStructuredRatings = Object.values(ratings).some((v) => typeof v === 'number' && Number.isFinite(v))
   const sensoryFriendlyHours = Array.from(new Set(
@@ -123,6 +138,13 @@ export default function PlacePage() {
 
   return (
     <div className="py-8 sm:py-12">
+      <Seo
+        title={placeSeoTitle(seoInput)}
+        description={placeSeoDescription(seoInput)}
+        path={`/places/${place.slug}`}
+        type="place"
+        jsonLd={placeJsonLd(seoInput)}
+      />
       <Container>
         {/* ── Review submitted banner ── */}
         {reviewed && (
@@ -155,6 +177,14 @@ export default function PlacePage() {
               <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden="true" />
               {place.address}
             </p>
+            {location && (
+              <Link
+                to={`/states/${location.stateSlug}`}
+                className="mt-1.5 inline-block text-sm font-medium text-brand-700 hover:text-brand-900"
+              >
+                More sensory-friendly places in {location.state}
+              </Link>
+            )}
             <p className="mt-4 text-base leading-relaxed text-ink-700">{place.shortDescription}</p>
 
             <div className="mt-6 flex flex-wrap gap-2.5">

@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import SkipToContent from './SkipToContent'
+import RouteSeo from '../seo/RouteSeo'
 import { cn } from '../../lib/cn'
 import { clearAssetRecoveryMarker } from '../../lib/assetRecovery'
 
@@ -17,6 +18,7 @@ export default function RootLayout() {
 
   return (
     <div className="min-h-dvh">
+      <RouteSeo />
       <SkipToContent />
       <Navbar />
       <div

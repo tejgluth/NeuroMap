@@ -1,6 +1,9 @@
 /map / 200
 /map/* / 200
+/places / 200
 /places/* / 200
+/states/* / 200
+/auth/* / 200
 /add-review / 200
 /add-review/* / 200
 /about / 200
