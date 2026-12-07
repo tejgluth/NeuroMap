@@ -7,6 +7,7 @@ import { MapPin, MessageSquarePlus } from 'lucide-react'
 import type { ComputedRatings, Place } from '../../types'
 import CategoryBadge from '../places/CategoryBadge'
 import RatingMeter from '../ui/RatingMeter'
+import { formatRating } from '../../lib/ratings'
 import { reverseMapboxPlaces, SAN_DIEGO_CENTER, type MapboxPlace } from '../../lib/mapboxSearch'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined
@@ -22,7 +23,7 @@ function markerColor(overall: number | null) {
 
 function createMarkerIcon(overall: number | null) {
   const { bg, fg, ring } = markerColor(overall)
-  const label = typeof overall === 'number' && Number.isFinite(overall) ? overall.toFixed(1) : '—'
+  const label = formatRating(overall)
   const html = `
     <div style="
       width: 38px;

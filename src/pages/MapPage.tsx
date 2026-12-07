@@ -8,6 +8,7 @@ import Container from '../components/ui/Container'
 import { CATEGORIES } from '../data/categories'
 import type { CategoryId } from '../types'
 import { cn } from '../lib/cn'
+import { formatRating } from '../lib/ratings'
 import { usePlaces } from '../hooks/usePlaces'
 import { searchMapboxPlaces, type MapboxPlace } from '../lib/mapboxSearch'
 
@@ -189,14 +190,14 @@ export default function MapPage() {
                       Min. overall
                     </span>
                     <span className="text-xs font-semibold tabular-nums text-ink-800">
-                      {minOverall > 0 ? minOverall.toFixed(1) : 'Any'}
+                      {minOverall > 0 ? formatRating(minOverall) : 'Any'}
                     </span>
                   </div>
                   <input
                     type="range"
                     min={0}
                     max={5}
-                    step={0.5}
+                    step={1}
                     value={minOverall}
                     onChange={(e) => setMinOverall(numberInput(e.target.value))}
                     className="w-full"
@@ -223,14 +224,14 @@ export default function MapPage() {
                           Min. quietness
                         </span>
                         <span className="text-xs font-semibold tabular-nums text-ink-800">
-                          {minNoise > 0 ? minNoise.toFixed(1) : 'Any'}
+                          {minNoise > 0 ? formatRating(minNoise) : 'Any'}
                         </span>
                       </div>
                       <input
                         type="range"
                         min={0}
                         max={5}
-                        step={0.5}
+                        step={1}
                         value={minNoise}
                         onChange={(e) => setMinNoise(numberInput(e.target.value))}
                         className="w-full"
@@ -243,14 +244,14 @@ export default function MapPage() {
                           Min. spaciousness
                         </span>
                         <span className="text-xs font-semibold tabular-nums text-ink-800">
-                          {minCrowds > 0 ? minCrowds.toFixed(1) : 'Any'}
+                          {minCrowds > 0 ? formatRating(minCrowds) : 'Any'}
                         </span>
                       </div>
                       <input
                         type="range"
                         min={0}
                         max={5}
-                        step={0.5}
+                        step={1}
                         value={minCrowds}
                         onChange={(e) => setMinCrowds(numberInput(e.target.value))}
                         className="w-full"
@@ -310,9 +311,7 @@ export default function MapPage() {
                           </div>
                           <div className="shrink-0 text-right">
                             <div className="text-lg font-semibold tabular-nums text-ink-900">
-                              {typeof p.computedRatings.overall === 'number'
-                                ? p.computedRatings.overall.toFixed(1)
-                                : '—'}
+                              {formatRating(p.computedRatings.overall)}
                             </div>
                             <div className="text-xs text-ink-400">overall</div>
                           </div>

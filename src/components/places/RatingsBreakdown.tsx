@@ -1,5 +1,6 @@
 import { RATING_DIMENSIONS } from '../../data/ratings'
 import type { ComputedRatings } from '../../types'
+import { formatRating } from '../../lib/ratings'
 import RatingMeter from '../ui/RatingMeter'
 
 export default function RatingsBreakdown({ ratings }: { ratings: ComputedRatings }) {
@@ -16,7 +17,7 @@ export default function RatingsBreakdown({ ratings }: { ratings: ComputedRatings
             <div className="flex items-start justify-between gap-2">
               <div className="text-sm font-semibold text-ink-900">{dim.shortLabel}</div>
               <span className={`text-sm font-semibold tabular-nums ${hasValue ? 'text-ink-900' : 'text-ink-400'}`}>
-                {hasValue ? (value as number).toFixed(1) : '—'}
+                {formatRating(value)}
               </span>
             </div>
             <div className="mt-3">

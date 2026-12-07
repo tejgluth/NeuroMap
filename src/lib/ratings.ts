@@ -42,10 +42,10 @@ export function mergeComputedRatings(ratings: ComputedRatings, fallback?: Partia
   return merged
 }
 
-export function formatRating(value: number | null | undefined) {
+export function formatRating(value: number | null | undefined, max = RATING_MAX) {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
-  const safe = clampRating(value, 0, 5)
-  return safe.toFixed(1)
+  const safe = clampRating(value, 0, max)
+  return String(Math.round(safe))
 }
 
 export function ratingLabel(key: RatingKey) {

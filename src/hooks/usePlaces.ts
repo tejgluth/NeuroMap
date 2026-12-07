@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { mergeComputedRatings } from '../lib/ratings'
+import { RATING_KEYS } from '../data/ratings'
 import { subscribeToReviewChanges } from '../lib/reviewEvents'
 import type { PlaceInsert, PlacesWithRatingsRow } from '../lib/database.types'
 import type { CategoryId, ComputedRatings, Place, Ratings } from '../types'
@@ -43,6 +44,10 @@ export function toDbPlace(row: PlacesWithRatingsRow): DbPlace {
   const seedRatings = toSeedRatings(row)
   const avgRatings = toAvgRatings(row)
   const computedRatings = mergeComputedRatings(avgRatings, seedRatings)
+  for (const key of RATING_KEYS) {
+    const value = computedRatings[key]
+    if (value !== null) computedRatings[key] = Math.round(value)
+  }
 
   return {
     id: row.id,

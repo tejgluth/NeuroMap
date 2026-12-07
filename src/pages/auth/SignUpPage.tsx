@@ -69,10 +69,10 @@ export default function SignUpPage() {
             </div>
             <h1 className="text-xl font-semibold tracking-tight text-ink-900 mb-2">Check your email</h1>
             <p className="text-sm text-ink-700 mb-6">
-              We sent a confirmation link to <strong className="text-ink-900">{email}</strong>. Open it to activate your account, then sign in.
+              If <strong className="text-ink-900">{email.trim()}</strong> needs confirmation, you’ll receive a link to activate your account. Check your inbox and spam folder.
             </p>
             <p className="mb-6 text-sm text-ink-700">
-              The email may have gone to your spam folder, kindly mark it as not spam and continue.
+              Already registered? Sign in with your existing password. Signing up again won’t send a new confirmation email for an account that’s already confirmed.
             </p>
             <Link
               to="/sign-in"
@@ -82,7 +82,10 @@ export default function SignUpPage() {
             </Link>
           </Card>
           <p className="mt-4 text-xs text-ink-500">
-            Didn't receive the email? Check your spam folder or try signing up again.
+            Forgot your password?{' '}
+            <Link to="/forgot-password" className="font-semibold text-brand-700 hover:text-brand-800 underline underline-offset-2">
+              Request a password reset
+            </Link>
           </p>
         </div>
       </Container>

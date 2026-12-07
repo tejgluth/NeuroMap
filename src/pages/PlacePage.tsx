@@ -23,6 +23,7 @@ import { useReviews, useDeleteReview, useReportReview, dbReviewToLegacy } from '
 import { useFavorites } from '../hooks/useFavorites'
 import { useAuth } from '../contexts/AuthContext'
 import { cn } from '../lib/cn'
+import { formatRating } from '../lib/ratings'
 import { parseLocation } from '../lib/locations'
 import { placeJsonLd, placeSeoDescription, placeSeoTitle, type PlaceSeoInput } from '../lib/placeSeo'
 
@@ -236,7 +237,7 @@ export default function PlacePage() {
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-xl bg-sand-100 p-4 text-center">
                     <div className="text-3xl font-semibold tracking-tight text-ink-900">
-                      {typeof ratings.overall === 'number' ? ratings.overall.toFixed(1) : '—'}
+                      {formatRating(ratings.overall)}
                     </div>
                     <div className="mt-1 text-xs font-medium text-ink-500">
                       {typeof ratings.overall === 'number' ? 'Overall · out of 5' : 'Overall'}
@@ -244,7 +245,7 @@ export default function PlacePage() {
                   </div>
                   <div className="rounded-xl bg-sand-100 p-4 text-center">
                     <div className="text-3xl font-semibold tracking-tight text-ink-900">
-                      {typeof ratings.noise === 'number' ? ratings.noise.toFixed(1) : '—'}
+                      {formatRating(ratings.noise)}
                     </div>
                     <div className="mt-1 text-xs font-medium text-ink-500">
                       {typeof ratings.noise === 'number' ? 'Noise · out of 5' : 'Noise'}
