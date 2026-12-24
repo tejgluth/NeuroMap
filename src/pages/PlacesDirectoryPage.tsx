@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 
 import Seo from '../components/seo/Seo'
-import Container from '../components/ui/Container'
+import Notice from '../components/ui/Notice'
+import Page from '../components/ui/Page'
+import PageHeader from '../components/ui/PageHeader'
 import Spinner from '../components/ui/Spinner'
-import { ButtonLink } from '../components/ui/Button'
 import { usePlaces } from '../hooks/usePlaces'
 import { groupPlacesByState } from '../lib/placeGroups'
 import { DIRECTORY_TITLE, directoryDescription } from '../lib/placeSeo'
@@ -13,74 +14,49 @@ export default function PlacesDirectoryPage() {
   const states = groupPlacesByState(places)
 
   return (
-    <div className="py-10 sm:py-14">
+    <Page>
       {!loading && !error && (
         <Seo title={DIRECTORY_TITLE} description={directoryDescription(places.length, states.length)} path="/places" />
       )}
-      <Container>
-        <div className="max-w-3xl">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">All places</div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
-            Sensory-friendly places, state by state
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-700">
-            Every place on NeuroMaps, rated by parents of autistic kids for noise, crowds, lighting, staff and parking.
-            Pick a state to see what each place is really like before you go.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink to="/map" variant="primary">Open the map</ButtonLink>
-            <ButtonLink to="/add-review" variant="ghost">Review a place</ButtonLink>
-          </div>
-        </div>
+      <PageHeader title="Places by state">
+        <p>
+          Every place on NeuroMaps, rated by parents of autistic kids for noise, crowds, lighting, staff and parking.
+          Looking for somewhere nearby? <Link to="/map">Use the map</Link>.
+        </p>
+      </PageHeader>
 
-        {loading ? (
-          <div className="flex min-h-[30vh] items-center justify-center">
-            <Spinner />
-          </div>
-        ) : error ? (
-          <p className="mt-10 text-ink-600">We couldn't load places right now. Please try again in a moment.</p>
-        ) : (
-          <>
-            <nav aria-label="States" className="mt-10">
-              <ul className="flex flex-wrap gap-2">
-                {states.map((group) => (
-                  <li key={group.stateSlug}>
-                    <Link
-                      to={`/states/${group.stateSlug}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-sand-50 px-3 py-1.5 text-sm font-medium text-ink-800 no-underline ring-1 ring-inset ring-ink-100/60 hover:bg-sand-100"
-                    >
-                      {group.state}
-                      <span className="text-ink-500">{group.places.length}</span>
-                    </Link>
+      {loading ? (
+        <Spinner className="mt-12" />
+      ) : error ? (
+        <Notice tone="error" className="mt-12">Places could not be loaded. Refresh the page to try again.</Notice>
+      ) : (
+        <div className="mt-12 border-b border-ink-100">
+          {states.map((group) => (
+            <section
+              key={group.stateSlug}
+              aria-labelledby={`state-${group.stateSlug}`}
+              className="grid gap-4 border-t border-ink-100 py-8 lg:grid-cols-12 lg:gap-8"
+            >
+              <div className="lg:col-span-3">
+                <h2 id={`state-${group.stateSlug}`} className="text-xl">
+                  <Link to={`/states/${group.stateSlug}`}>{group.state}</Link>
+                </h2>
+                <p className="mt-1 text-sm text-ink-600">
+                  {group.places.length === 1 ? '1 place' : `${group.places.length} places`}
+                </p>
+              </div>
+              <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-3">
+                {group.places.map(({ place, city }) => (
+                  <li key={place.id}>
+                    <Link to={`/places/${place.slug}`} className="no-underline hover:underline">{place.name}</Link>
+                    {city && <span className="block text-sm text-ink-600">{city}</span>}
                   </li>
                 ))}
               </ul>
-            </nav>
-
-            <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-              {states.map((group) => (
-                <section key={group.stateSlug} aria-labelledby={`state-${group.stateSlug}`}>
-                  <h2 id={`state-${group.stateSlug}`} className="text-lg font-semibold text-ink-900">
-                    <Link to={`/states/${group.stateSlug}`} className="text-ink-900 no-underline hover:text-brand-700">
-                      {group.state}
-                    </Link>
-                  </h2>
-                  <ul className="mt-3 space-y-1.5">
-                    {group.places.map(({ place, city }) => (
-                      <li key={place.id} className="text-sm">
-                        <Link to={`/places/${place.slug}`} className="text-ink-700 hover:text-brand-700">
-                          {place.name}
-                        </Link>
-                        {city && <span className="text-ink-500"> · {city}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          </>
-        )}
-      </Container>
-    </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </Page>
   )
 }

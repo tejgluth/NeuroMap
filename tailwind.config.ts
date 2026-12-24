@@ -1,50 +1,58 @@
 import type { Config } from 'tailwindcss'
 import forms from '@tailwindcss/forms'
 
+// Type sizes and line heights sit on a 4px grid; layout spacing uses 8px steps.
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
+    fontSize: {
+      sm: ['0.875rem', { lineHeight: '1.25rem' }],
+      base: ['1rem', { lineHeight: '1.5rem' }],
+      lg: ['1.125rem', { lineHeight: '1.75rem' }],
+      xl: ['1.375rem', { lineHeight: '1.75rem' }],
+      '2xl': ['1.75rem', { lineHeight: '2.25rem', letterSpacing: '-0.01em' }],
+      '3xl': ['2.5rem', { lineHeight: '2.75rem', letterSpacing: '-0.02em' }],
+      '4xl': ['3.5rem', { lineHeight: '3.75rem', letterSpacing: '-0.025em' }],
+    },
+    borderRadius: {
+      none: '0',
+      sm: '2px',
+      DEFAULT: '4px',
+      md: '6px',
+      lg: '12px',
+      full: '9999px',
+    },
     extend: {
+      fontFamily: {
+        sans: ['"Atkinson Hyperlegible Next Variable"', 'system-ui', 'sans-serif'],
+      },
       colors: {
-        sand: {
-          50: '#FAF4F0',
-          100: '#F2ECE4',
-          200: '#E8E1D6',
-          300: '#DBD3C4',
-          400: '#CAC0AC',
+        mist: {
+          50: '#F3F8F9',
+          100: '#E7F0F2',
+          200: '#D5E3E7',
         },
         ink: {
-          50: '#EFF4F7',
           100: '#D8E3EA',
           200: '#B3C7D6',
-          300: '#8DAFC0',
           400: '#6990A5',
-          500: '#4E7489',
           600: '#3C5F71',
           700: '#2B4D61',
           800: '#243E52',
           900: '#1C3444',
         },
         brand: {
-          50: '#ECF8F8',
           100: '#D6F0F1',
           200: '#B5E3E5',
-          300: '#86D0D4',
-          400: '#5CB4B4',
           500: '#44A4AC',
-          600: '#3C9CA4',
-          700: '#2E838A',
-          800: '#276E74',
-          900: '#235C62',
+          600: '#2E838A',
+          700: '#22707A',
+          800: '#1B5A63',
         },
       },
       boxShadow: {
-        card: '0 18px 50px -35px rgb(28 52 68 / 0.30)',
-        soft: '0 12px 30px -22px rgb(28 52 68 / 0.30)',
-      },
-      borderRadius: {
-        xl: '1rem',
-        '2xl': '1.25rem',
+        // Only for things that float above the page: menus, popups, suggestion lists.
+        float: '0 8px 24px rgb(28 52 68 / 0.16)',
       },
     },
   },

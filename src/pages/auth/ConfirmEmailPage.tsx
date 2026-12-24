@@ -1,10 +1,8 @@
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { ButtonLink } from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
-import Container from '../../components/ui/Container'
+import NarrowPage from '../../components/ui/NarrowPage'
 import Spinner from '../../components/ui/Spinner'
 import { supabase } from '../../lib/supabase'
 
@@ -101,59 +99,27 @@ export default function ConfirmEmailPage() {
     }
   }, [emailType, flow, tokenHash])
 
+  const title =
+    state === 'confirmed'
+      ? emailType === 'recovery'
+        ? 'Reset link verified'
+        : 'You’re all set'
+      : state === 'error'
+        ? 'This link didn’t work'
+        : 'Checking your link'
+
   return (
-    <Container className="flex justify-center py-16">
-      <div className="w-full max-w-md text-center">
-        <Card className="p-8">
-          {state === 'verifying' ? (
-            <Spinner className="mx-auto" />
-          ) : (
-            <div
-              className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl ${
-                state === 'confirmed'
-                  ? 'bg-green-100 text-green-700'
-                  : 'bg-red-100 text-red-700'
-              }`}
-            >
-              {state === 'confirmed' ? (
-                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-              ) : (
-                <AlertCircle className="h-6 w-6" aria-hidden="true" />
-              )}
-            </div>
-          )}
-
-          <h1 className="mt-5 text-xl font-semibold tracking-tight text-ink-900">
-            {state === 'confirmed'
-              ? emailType === 'recovery'
-                ? 'Reset link verified'
-                : 'Secure link verified'
-              : state === 'error'
-                ? 'Secure link unavailable'
-                : 'Verifying your link'}
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-700">{message}</p>
-
-          {state === 'confirmed' && (
-            <div className="mt-6">
-              <ButtonLink to={flow?.actionPath ?? '/account'} variant="secondary">
-                {flow?.actionLabel ?? 'Continue to NeuroMaps'}
-              </ButtonLink>
-            </div>
-          )}
-
-          {state === 'error' && (
-            <div className="mt-6 flex flex-wrap justify-center gap-2">
-              <ButtonLink to="/sign-in" variant="secondary">
-                Go to sign in
-              </ButtonLink>
-              <ButtonLink to="/contact" variant="ghost">
-                Contact us
-              </ButtonLink>
-            </div>
-          )}
-        </Card>
-      </div>
-    </Container>
+    <NarrowPage title={title} intro={<p role="status">{message}</p>}>
+      {state === 'verifying' && <Spinner />}
+      {state === 'confirmed' && (
+        <ButtonLink to={flow?.actionPath ?? '/account'}>{flow?.actionLabel ?? 'Continue to NeuroMaps'}</ButtonLink>
+      )}
+      {state === 'error' && (
+        <div className="flex flex-wrap gap-4">
+          <ButtonLink to="/sign-in">Go to sign in</ButtonLink>
+          <ButtonLink to="/contact" variant="outline">Contact us</ButtonLink>
+        </div>
+      )}
+    </NarrowPage>
   )
 }

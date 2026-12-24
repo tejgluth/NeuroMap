@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { supabase } from '../../lib/supabase'
 import { Button } from '../../components/ui/Button'
-import Card from '../../components/ui/Card'
-import Container from '../../components/ui/Container'
-
-const inputClass =
-  'w-full rounded-xl border border-ink-100/60 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder-ink-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-colors'
+import Field from '../../components/ui/Field'
+import NarrowPage from '../../components/ui/NarrowPage'
+import Notice from '../../components/ui/Notice'
+import { controlClass } from '../../components/ui/controlClass'
 
 export default function ResetPasswordPage() {
   const { updatePassword } = useAuth()
@@ -66,101 +65,50 @@ export default function ResetPasswordPage() {
   }
 
   if (success) {
-    return (
-      <Container className="py-16 flex justify-center">
-        <div className="w-full max-w-md text-center">
-          <Card className="p-8">
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-green-100 text-green-700">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 6 9 17l-5-5"/>
-              </svg>
-            </div>
-            <h1 className="text-xl font-semibold tracking-tight text-ink-900 mb-2">Password updated</h1>
-            <p className="text-sm text-ink-700">Your password has been changed. Redirecting to your account…</p>
-          </Card>
-        </div>
-      </Container>
-    )
+    return <NarrowPage title="Password changed" intro={<p role="status">Taking you to your account…</p>} />
   }
 
   if (!ready) {
     return (
-      <Container className="py-16 flex justify-center">
-        <div className="w-full max-w-md text-center">
-          <Card className="p-8">
-            <p className="text-sm text-ink-700">Verifying your reset link…</p>
-            <p className="mt-3 text-xs text-ink-500">
-              If nothing happens, the link may have expired.{' '}
-              <a href="/forgot-password" className="font-semibold text-brand-700 hover:text-brand-800 underline underline-offset-2">
-                Request a new one.
-              </a>
-            </p>
-          </Card>
-        </div>
-      </Container>
+      <NarrowPage
+        title="Checking your reset link"
+        intro={
+          <p>
+            If nothing happens, the link may have expired. <Link to="/forgot-password">Request a new one</Link>.
+          </p>
+        }
+      />
     )
   }
 
   return (
-    <Container className="py-16 flex justify-center">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">Choose a new password</h1>
-          <p className="mt-2 text-sm text-ink-700">Pick something strong and memorable.</p>
-        </div>
-
-        <Card className="p-8">
-          {error && (
-            <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="password" className="text-sm font-semibold text-ink-800">
-                New password
-              </label>
-              <input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                className={inputClass}
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="confirm" className="text-sm font-semibold text-ink-800">
-                Confirm new password
-              </label>
-              <input
-                id="confirm"
-                type="password"
-                autoComplete="new-password"
-                required
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Repeat password"
-                className={inputClass}
-              />
-            </div>
-
-            <Button
-              type="submit"
-              variant="secondary"
-              size="lg"
-              disabled={loading || !password || !confirm}
-              className="w-full mt-1"
-            >
-              {loading ? 'Saving…' : 'Set new password'}
-            </Button>
-          </form>
-        </Card>
-      </div>
-    </Container>
+    <NarrowPage title="Choose a new password">
+      {error && <Notice tone="error" className="mb-6">{error}</Notice>}
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <Field label="New password" hint="At least 8 characters.">
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className={controlClass}
+          />
+        </Field>
+        <Field label="Confirm new password">
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            className={controlClass}
+          />
+        </Field>
+        <Button type="submit" disabled={loading || !password || !confirm} className="w-full">
+          {loading ? 'Saving…' : 'Save new password'}
+        </Button>
+      </form>
+    </NarrowPage>
   )
 }

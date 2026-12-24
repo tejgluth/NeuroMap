@@ -78,20 +78,21 @@ export default function AddressAutocomplete({
         onFocus={() => setOpen(suggestions.length > 0)}
         placeholder={placeholder}
         autoComplete="off"
+        aria-label="Address"
         className={className}
       />
       {open && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-ink-100/60 bg-sand-50 shadow-card">
+        <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg bg-white py-2 shadow-float">
           {suggestions.map((suggestion, index) => (
             <li key={suggestion.id}>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => selectSuggestion(suggestion)}
-                className={`block w-full px-3.5 py-2 text-left text-sm transition-colors ${
+                className={`block w-full px-4 py-2 text-left ${
                   index === activeIndex
-                    ? 'bg-brand-50 text-ink-900'
-                    : 'text-ink-700 hover:bg-sand-100'
+                    ? 'bg-mist-100 text-ink-900'
+                    : 'hover:bg-mist-50'
                 }`}
               >
                 {suggestion.placeName}

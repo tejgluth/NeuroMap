@@ -1,11 +1,11 @@
-import { CalendarClock, Flag, ThumbsDown, ThumbsUp, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 
 import type { Review } from '../../types'
 import { TAG_BY_ID } from '../../data/tags'
-import Badge from '../ui/Badge'
-import Card from '../ui/Card'
+import { Button } from '../ui/Button'
+import Field from '../ui/Field'
 import RatingMeter from '../ui/RatingMeter'
+import { controlClass } from '../ui/controlClass'
 import { formatDate } from '../../lib/time'
 
 const REPORT_REASONS = [
@@ -52,8 +52,8 @@ export default function ReviewCard({
     const formatted = formatDate(review.createdAt)
     if (formatted) meta.push(formatted)
   }
-  if (review.visitTime) meta.push(review.visitTime)
-  if (review.childAgeRange) meta.push(`Child age ${review.childAgeRange}`)
+  if (review.visitTime) meta.push(`${review.visitTime.toLowerCase()} visit`)
+  if (review.childAgeRange) meta.push(`child aged ${review.childAgeRange}`)
 
   const overall = typeof review.ratings?.overall === 'number' ? review.ratings.overall : null
   const noise = typeof review.ratings?.noise === 'number' ? review.ratings.noise : null
@@ -77,145 +77,86 @@ export default function ReviewCard({
     setIsReporting(false)
   }
 
+  const tagLabels = review.tags?.map((tag) => TAG_BY_ID[tag]?.label ?? tag) ?? []
+
   return (
-    <Card className="p-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="text-sm font-semibold text-ink-900">{review.displayName || 'Anonymous'}</div>
-          {meta.length > 0 && (
-            <div className="mt-1 text-xs text-ink-500">{meta.join(' · ')}</div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {recommend && (
-            <Badge
-              className={recommend === 'yes'
-                ? 'bg-brand-50 text-brand-800 ring-brand-200/60'
-                : 'bg-sand-100 text-ink-700 ring-ink-100/60'}
-            >
-              {recommend === 'yes'
-                ? <ThumbsUp className="h-3 w-3" aria-hidden="true" />
-                : <ThumbsDown className="h-3 w-3" aria-hidden="true" />}
-              {recommend === 'yes' ? 'Recommended' : 'Not recommended'}
-            </Badge>
-          )}
-
-          {isOwn && onDelete && (
-            isConfirmingDelete ? (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
-                >
-                  {deleting ? 'Deleting…' : 'Delete'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsConfirmingDelete(false)}
-                  className="rounded-lg bg-sand-100 px-2.5 py-1 text-xs font-semibold text-ink-700 hover:bg-sand-200 transition-colors"
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsConfirmingDelete(true)}
-                className="rounded-lg p-1.5 text-ink-300 hover:text-red-500 hover:bg-red-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                aria-label="Delete review"
-              >
-                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )
-          )}
-
-          {canReport && (
-            reportDone ? (
-              <span className="text-xs text-ink-400">Reported</span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsReporting((v) => !v)}
-                className="rounded-lg p-1.5 text-ink-300 hover:text-ink-600 hover:bg-sand-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                aria-label="Report review"
-                aria-expanded={isReporting}
-              >
-                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            )
-          )}
-        </div>
+    <article className="py-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+        <h3 className="text-lg">{review.displayName || 'Anonymous'}</h3>
+        {recommend && (
+          <span className={recommend === 'yes' ? 'font-semibold text-brand-700' : 'font-semibold text-ink-900'}>
+            {recommend === 'yes' ? 'Recommends it' : 'Doesn’t recommend it'}
+          </span>
+        )}
       </div>
+      {meta.length > 0 && <p className="mt-1 text-sm text-ink-600">{meta.join(', ')}</p>}
 
-      {/* Ratings */}
+      <p className="mt-4 whitespace-pre-line">{review.text}</p>
+
       {showRatings && (
-        <div className="mt-4 flex flex-wrap gap-4">
+        <div className="mt-6 max-w-xs space-y-3 text-sm">
           <RatingMeter value={overall} label="Overall" />
           <RatingMeter value={noise} label="Noise" />
         </div>
       )}
 
-      {/* Review text */}
-      <p className="mt-4 text-sm leading-relaxed text-ink-700">{review.text}</p>
+      {(review.sensoryFriendlyHours || tagLabels.length > 0) && (
+        <dl className="mt-6 space-y-2 text-sm">
+          {review.sensoryFriendlyHours && (
+            <div>
+              <dt className="inline font-semibold text-ink-900">Sensory-friendly hours: </dt>
+              <dd className="inline">{review.sensoryFriendlyHours}</dd>
+            </div>
+          )}
+          {tagLabels.length > 0 && (
+            <div>
+              <dt className="inline font-semibold text-ink-900">Tagged: </dt>
+              <dd className="inline">{tagLabels.join(', ').toLowerCase()}</dd>
+            </div>
+          )}
+        </dl>
+      )}
 
-      {review.sensoryFriendlyHours && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-brand-200/70 bg-brand-50 px-4 py-3 text-sm text-brand-900">
-          <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-brand-700">Sensory-friendly hours</div>
-            <p className="mt-1 leading-relaxed">{review.sensoryFriendlyHours}</p>
-          </div>
+      {isOwn && onDelete && (
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {isConfirmingDelete ? (
+            <>
+              <Button variant="danger" size="sm" onClick={handleDelete} disabled={deleting}>
+                {deleting ? 'Deleting…' : 'Delete review'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setIsConfirmingDelete(false)}>Keep it</Button>
+            </>
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => setIsConfirmingDelete(true)}>Delete</Button>
+          )}
         </div>
       )}
 
-      {/* Tags */}
-      {review.tags && review.tags.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {review.tags.map((t) => (
-            <Badge key={t} className="bg-sand-100 text-ink-600">
-              {TAG_BY_ID[t]?.label ?? t}
-            </Badge>
-          ))}
+      {canReport && (
+        <div className="mt-4 text-sm">
+          {reportDone ? (
+            <p role="status">Reported. Thank you.</p>
+          ) : isReporting ? (
+            <form onSubmit={handleReport} className="max-w-sm">
+              <Field label="Why are you reporting this review?">
+                <select value={reportReason} onChange={(e) => setReportReason(e.target.value)} className={controlClass}>
+                  {REPORT_REASONS.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </Field>
+              <div className="mt-4 flex gap-2">
+                <Button type="submit" size="sm" disabled={reporting}>{reporting ? 'Sending…' : 'Send report'}</Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => setIsReporting(false)}>Cancel</Button>
+              </div>
+            </form>
+          ) : (
+            <button type="button" onClick={() => setIsReporting(true)} className="text-ink-600 hover:underline">
+              Report this review
+            </button>
+          )}
         </div>
       )}
-
-      {/* Report form */}
-      {isReporting && !reportDone && (
-        <form onSubmit={handleReport} className="mt-4 rounded-xl border border-ink-100/60 bg-sand-100 p-4">
-          <label className="block text-xs font-semibold text-ink-700 mb-1.5">
-            Reason for report
-          </label>
-          <select
-            value={reportReason}
-            onChange={(e) => setReportReason(e.target.value)}
-            className="mb-3 w-full rounded-lg border border-ink-100/60 bg-white py-1.5 px-2.5 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-          >
-            {REPORT_REASONS.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={reporting}
-              className="rounded-lg bg-ink-900 px-3 py-1.5 text-xs font-semibold text-sand-50 hover:bg-ink-800 disabled:opacity-50 transition-colors"
-            >
-              {reporting ? 'Submitting…' : 'Submit'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsReporting(false)}
-              className="rounded-lg bg-sand-200 px-3 py-1.5 text-xs font-semibold text-ink-700 hover:bg-sand-300 transition-colors"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-    </Card>
+    </article>
   )
 }

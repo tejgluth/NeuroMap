@@ -1,174 +1,96 @@
-import { ArrowRight, GraduationCap, HeartHandshake, Mail, MapPin, MessageSquarePlus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
-import Container from '../components/ui/Container'
-import Card from '../components/ui/Card'
 import { ButtonLink } from '../components/ui/Button'
+import Page from '../components/ui/Page'
+import PageHeader from '../components/ui/PageHeader'
 
 const TEAM = [
-  { name: 'Tejas Gluth', role: 'CTO' },
   { name: 'Nolan Ameriks', role: 'CEO' },
+  { name: 'Tejas Gluth', role: 'CTO' },
   { name: 'Nathan Hong', role: 'CFO' },
-  { name: 'Kent Isakari', role: 'Secretary' },
   { name: 'Amaan Khan', role: 'CMO' },
+  { name: 'Kent Isakari', role: 'Secretary' },
 ]
 
-function getInitials(name: string) {
-  return name
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+/** Heading in the left columns, content in the right, on one shared grid line. */
+function Row({ title, children }: React.PropsWithChildren<{ title: string }>) {
+  return (
+    <section className="grid gap-4 border-t border-ink-100 py-12 lg:grid-cols-12 lg:gap-8">
+      <h2 className="text-xl lg:col-span-4">{title}</h2>
+      <div className="max-w-2xl space-y-4 lg:col-span-8">{children}</div>
+    </section>
+  )
 }
 
 export default function AboutPage() {
   return (
-    <div className="py-10 sm:py-14">
-      <Container>
-        {/* ── Mission header ── */}
-        <div className="mx-auto max-w-2xl">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">
-            Social Innovation · The Bishop's School
-          </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
-            We built NeuroMaps to help families plan outings with confidence.
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-700">
-            We kept hearing the same need from parents of autistic children: specific, honest information about sensory environments. Not vague labels, not a generic star rating.
-          </p>
-        </div>
+    <Page>
+      <PageHeader title="About NeuroMaps">
+        <p>
+          We help families of autistic kids find out what a place is really like before they leave home. NeuroMaps is a
+          Social Innovation project by students at The Bishop's School.
+        </p>
+      </PageHeader>
 
-        {/* ── Why we started / How it works ── */}
-        <div className="mt-10 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border border-ink-100/60 bg-sand-50 p-8 shadow-card">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-                <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h2 className="text-base font-semibold text-ink-900">Why we started</h2>
+      <div className="mt-12">
+        <Row title="Why we started">
+          <p>
+            Our team grew up alongside cousins with autism. In interviews and conversations, parents kept telling us the
+            same thing: they need honest, specific information about noise, crowds, lighting and staff. A star rating or
+            a certification doesn't give them that.
+          </p>
+        </Row>
+
+        <Row title="How it works">
+          <p>
+            Parents search the map, read reviews by other families, and filter by overall rating, quietness and space.
+            We started in San Diego and now cover places across the United States.
+          </p>
+          <p>
+            Each review scores nine sensory factors and describes the visit: which time of day was calmer, what the
+            triggers were, and what helped.
+          </p>
+        </Row>
+
+        <Row title="What we ask of reviews">
+          <dl className="space-y-4">
+            <div>
+              <dt className="font-semibold text-ink-900">Be specific</dt>
+              <dd>“Autism-friendly” means different things to different families, so we rate nine things separately.</dd>
             </div>
-            <p className="text-sm leading-relaxed text-ink-700">
-              Our team grew up alongside cousins with autism. Through personal experience, parent interviews, and community conversations, we kept hearing the same thing: families need honest, specific sensory information. Not a score. Not a certification. NeuroMaps is our attempt to make that information easier to find and use before you leave home.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-ink-100/60 bg-sand-50 p-8 shadow-card">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-                <GraduationCap className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h2 className="text-base font-semibold text-ink-900">How it works</h2>
+            <div>
+              <dt className="font-semibold text-ink-900">Be honest</dt>
+              <dd>We ask what was hard as well as what went well. That is what helps the next family plan.</dd>
             </div>
-            <p className="text-sm leading-relaxed text-ink-700 mb-4">
-              Parents explore places on the map, read sensory reviews written by other families, and filter by noise level, crowd density, staff responsiveness, and more. NeuroMaps is starting in San Diego and expanding throughout the United States.
-            </p>
-            <p className="text-sm leading-relaxed text-ink-700">
-              Every review focuses on practical, actionable detail: what time of day was calmer, what sensory triggers were present, and what small accommodations made the difference.
-            </p>
-          </div>
-        </div>
+            <div>
+              <dt className="font-semibold text-ink-900">Be practical</dt>
+              <dd>Best times to visit, common triggers and what helped. We don't certify places or publish marketing copy.</dd>
+            </div>
+          </dl>
+        </Row>
 
-        {/* ── Our approach ── */}
-        <div className="mt-14">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">Our approach</div>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
-            Community knowledge, not corporate ratings.
-          </h2>
-          <p className="mt-3 max-w-2xl text-ink-700 leading-relaxed">
-            NeuroMaps treats caregivers as the experts in their own experience. We don't certify places or assign official status. We give families the tools to share what they observed, so the next family can prepare, not guess.
-          </p>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[
-              {
-                title: 'Specific over vague',
-                body: 'Nine sensory dimensions instead of one label. Because "autism-friendly" means different things to different families.',
-              },
-              {
-                title: 'Honest over optimistic',
-                body: 'We ask parents to describe what was hard, not just what went well. That\'s where the planning value is.',
-              },
-              {
-                title: 'Practical over promotional',
-                body: 'Best times to visit. Common triggers. What helped. No marketing copy, no vague assurances.',
-              },
-            ].map(({ title, body }) => (
-              <div key={title} className="rounded-2xl border border-ink-100/60 bg-sand-100 p-6">
-                <div className="text-sm font-semibold text-ink-900">{title}</div>
-                <p className="mt-2 text-sm leading-relaxed text-ink-600">{body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Team ── */}
-        <div className="mt-14">
-          <div className="text-xs font-semibold uppercase tracking-wider text-brand-700">The team</div>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
-            Built by students who care.
-          </h2>
-          <p className="mt-3 max-w-xl text-ink-700 leading-relaxed">
-            We're a small group with a focused goal: reduce uncertainty so families can participate more fully in community life.
-          </p>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Row title="Our team">
+          <ul className="grid gap-x-8 sm:grid-cols-2">
             {TEAM.map(({ name, role }) => (
-              <Card key={name} className="flex items-center gap-4 p-5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-sand-50 select-none">
-                  {getInitials(name)}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-ink-900">{name}</div>
-                  <div className="text-xs text-ink-500">
-                    {role ? `${role} · ` : ''}The Bishop's School
-                  </div>
-                </div>
-              </Card>
+              <li key={name} className="flex justify-between gap-4 border-b border-ink-100 py-3">
+                <span className="font-semibold text-ink-900">{name}</span>
+                <span>{role}</span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </Row>
 
-        {/* ── CTA ── */}
-        <div className="mt-14 rounded-2xl border border-ink-100/60 bg-sand-50 p-8 shadow-card">
-          <h2 className="text-xl font-semibold text-ink-900 sm:text-2xl">
-            Ready to explore or contribute?
-          </h2>
-          <p className="mt-2 text-ink-600 leading-relaxed">
-            Explore sensory-friendly places or share your own experience to help other families plan.
+        <Row title="Get involved">
+          <p>
+            The most useful thing you can do is review a place you know. If you have a question or something to report,{' '}
+            <Link to="/contact">contact us</Link>.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink to="/map" variant="primary" size="lg">
-              <MapPin className="h-5 w-5" aria-hidden="true" />
-              Explore the Map
-            </ButtonLink>
-            <ButtonLink to="/add-review" variant="secondary" size="lg">
-              <MessageSquarePlus className="h-5 w-5" aria-hidden="true" />
-              Add a Review
-            </ButtonLink>
-            <ButtonLink to="/" variant="ghost" size="lg">
-              Back to Home
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </ButtonLink>
+          <div className="flex flex-wrap gap-4 pt-4">
+            <ButtonLink to="/add-review">Add a review</ButtonLink>
+            <ButtonLink to="/map" variant="outline">Search the map</ButtonLink>
           </div>
-        </div>
-
-        {/* ── Contact ── */}
-        <div className="mt-8 rounded-2xl border border-ink-100/60 bg-sand-100 p-8">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
-              <Mail className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <h2 className="text-base font-semibold text-ink-900">Get in touch</h2>
-          </div>
-          <p className="text-sm leading-relaxed text-ink-700 mb-5">
-            Have a question, suggestion, or something to report? We'd love to hear from you.
-          </p>
-          <ButtonLink to="/contact" variant="secondary" size="lg">
-            <Mail className="h-4 w-4" aria-hidden="true" />
-            Contact us
-          </ButtonLink>
-        </div>
-      </Container>
-    </div>
+        </Row>
+      </div>
+    </Page>
   )
 }

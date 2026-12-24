@@ -2,89 +2,64 @@ import { Link } from 'react-router-dom'
 
 import Container from '../ui/Container'
 
+const COLUMNS = [
+  {
+    title: 'Places',
+    links: [
+      { to: '/map', label: 'Map' },
+      { to: '/places', label: 'Browse by state' },
+      { to: '/add-review', label: 'Add a review' },
+    ],
+  },
+  {
+    title: 'NeuroMaps',
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/contact', label: 'Contact' },
+      { to: '/feedback', label: 'Feedback' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [
+      { to: '/sign-in', label: 'Sign in' },
+      { to: '/sign-up', label: 'Create an account' },
+      { to: '/account', label: 'My account' },
+    ],
+  },
+]
+
 export default function Footer() {
   return (
-    <footer className="border-t border-ink-100/60 bg-sand-50">
+    <footer className="border-t border-ink-100">
       <Container className="py-12">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <img
-              src="/logo.png"
-              alt="NeuroMaps"
-              className="h-12 w-12 object-contain"
-              width={112}
-              height={112}
-            />
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-600">
-              A parent-powered platform for sensory-aware place reviews. Ratings reflect real family visits and may vary by time of day or staffing.
-            </p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-500">
-              Not medical advice. Use your own judgment.
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-12">
+          <div className="col-span-2 lg:col-span-6">
+            <img src="/logo-full.png" alt="NeuroMaps" className="h-10 w-auto" width={1075} height={351} />
+            <p className="mt-4 max-w-sm text-sm">
+              Reviews describe real family visits. A place can feel different depending on the time of day and who is
+              working. This is not medical advice.
             </p>
           </div>
-
-          {/* Explore */}
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-3">
-              Explore
-            </div>
-            <ul className="space-y-2">
-              {[
-                { to: '/map', label: 'Find Places' },
-                { to: '/places', label: 'Places by State' },
-                { to: '/add-review', label: 'Add a Review' },
-                { to: '/about', label: 'About NeuroMaps' },
-                { to: '/contact', label: 'Contact Us' },
-                { to: '/feedback', label: 'Share Feedback' },
-              ].map(({ to, label }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-sm text-ink-600 no-underline hover:text-ink-900 transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Account */}
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-ink-500 mb-3">
-              Account
-            </div>
-            <ul className="space-y-2">
-              {[
-                { to: '/sign-in', label: 'Sign In' },
-                { to: '/sign-up', label: 'Create Account' },
-                { to: '/account', label: 'My Account' },
-              ].map(({ to, label }) => (
-                <li key={to}>
-                  <Link
-                    to={to}
-                    className="text-sm text-ink-600 no-underline hover:text-ink-900 transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {COLUMNS.map(({ title, links }) => (
+            <nav key={title} aria-label={title} className="lg:col-span-2">
+              <h2 className="text-sm">{title}</h2>
+              <ul className="mt-3 space-y-2 text-sm">
+                {links.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className="text-ink-700 no-underline hover:underline">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-ink-100/60 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-ink-500">
-            © {new Date().getFullYear()} NeuroMaps · A Social Innovation project · The Bishop's School
-          </p>
-          <div className="flex items-center gap-4">
-            <Link to="/terms" className="text-xs text-ink-400 hover:text-ink-700 transition-colors">
-              Terms
-            </Link>
-            <Link to="/privacy" className="text-xs text-ink-400 hover:text-ink-700 transition-colors">
-              Privacy
-            </Link>
+        <div className="mt-12 flex flex-col gap-4 border-t border-ink-100 pt-6 text-sm sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} NeuroMaps, a Social Innovation project at The Bishop's School</p>
+          <div className="flex gap-6">
+            <Link to="/terms" className="text-ink-700 no-underline hover:underline">Terms</Link>
+            <Link to="/privacy" className="text-ink-700 no-underline hover:underline">Privacy</Link>
           </div>
         </div>
       </Container>

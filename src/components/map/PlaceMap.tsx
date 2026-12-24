@@ -2,63 +2,43 @@ import L from 'leaflet'
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { MapPin, MessageSquarePlus } from 'lucide-react'
 
 import type { ComputedRatings, Place } from '../../types'
 import CategoryBadge from '../places/CategoryBadge'
+import { ButtonLink } from '../ui/Button'
 import RatingMeter from '../ui/RatingMeter'
 import { formatRating } from '../../lib/ratings'
 import { reverseMapboxPlaces, SAN_DIEGO_CENTER, type MapboxPlace } from '../../lib/mapboxSearch'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN as string | undefined
 
+const markerBase =
+  'display:flex;align-items:center;justify-content:center;border-radius:9999px;font-weight:700;line-height:1;box-sizing:border-box;box-shadow:0 1px 4px rgb(28 52 68 / .4);'
+
+/** Darker means calmer. Every pair keeps the number readable against its background. */
 function markerColor(overall: number | null) {
-  if (typeof overall !== 'number' || !Number.isFinite(overall)) {
-    return { bg: '#E7EEF0', fg: '#1C3444', ring: 'rgba(28,52,68,0.18)' }
-  }
-  if (overall >= 4) return { bg: '#44A4AC', fg: '#0C1E27', ring: 'rgba(244,244,236,0.95)' }
-  if (overall >= 3) return { bg: '#5CB4B4', fg: '#0C1E27', ring: 'rgba(244,244,236,0.95)' }
-  return { bg: '#243E52', fg: '#F4F4EC', ring: 'rgba(244,244,236,0.95)' }
+  if (typeof overall !== 'number' || !Number.isFinite(overall)) return 'background:#FFFFFF;color:#1C3444;'
+  if (overall >= 4) return 'background:#1B5A63;color:#FFFFFF;'
+  if (overall >= 3) return 'background:#86C9CE;color:#1C3444;'
+  return 'background:#D5E3E7;color:#1C3444;'
 }
 
 function createMarkerIcon(overall: number | null) {
-  const { bg, fg, ring } = markerColor(overall)
-  const label = formatRating(overall)
-  const html = `
-    <div style="
-      width: 38px;
-      height: 38px;
-      border-radius: 9999px;
-      background: ${bg};
-      border: 3px solid ${ring};
-      box-shadow: 0 10px 22px rgba(28,52,68,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: ${fg};
-      font-weight: 800;
-      font-size: 12px;
-      line-height: 1;
-      letter-spacing: 0.01em;
-    ">
-      ${label}
-    </div>
-  `
   return L.divIcon({
-    html,
+    html: `<div style="${markerBase}${markerColor(overall)}width:32px;height:32px;border:2px solid #FFFFFF;font-size:14px">${formatRating(overall)}</div>`,
     className: '',
-    iconSize: [38, 38],
-    iconAnchor: [19, 38],
-    popupAnchor: [0, -34],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -16],
   })
 }
 
 const discoveredMarkerIcon = L.divIcon({
-  html: '<div style="width:32px;height:32px;border-radius:9999px;background:#F4F4EC;border:3px solid #44A4AC;box-shadow:0 8px 18px rgba(28,52,68,.22);display:flex;align-items:center;justify-content:center;color:#1C3444;font-weight:800;font-size:16px">+</div>',
+  html: `<div style="${markerBase}width:32px;height:32px;background:#FFFFFF;border:2px solid #22707A;color:#1C3444;font-size:18px">+</div>`,
   className: '',
   iconSize: [32, 32],
-  iconAnchor: [16, 32],
-  popupAnchor: [0, -28],
+  iconAnchor: [16, 16],
+  popupAnchor: [0, -16],
 })
 
 function MapController({
@@ -95,6 +75,23 @@ function MapController({
   return null
 }
 
+/** Moves the map to the search results once typing pauses. Jumps rather than animates. */
+function FitToSearch({ query, points }: { query: string; points: Array<[number, number]> }) {
+  const map = useMap()
+  const pointsKey = JSON.stringify(points)
+
+  useEffect(() => {
+    const targets = JSON.parse(pointsKey) as Array<[number, number]>
+    if (query.trim().length < 2 || targets.length === 0) return
+    const timer = window.setTimeout(() => {
+      map.fitBounds(L.latLngBounds(targets), { padding: [40, 40], maxZoom: 14, animate: false })
+    }, 400)
+    return () => window.clearTimeout(timer)
+  }, [map, pointsKey, query])
+
+  return null
+}
+
 function MapClickHandler({ onClick }: { onClick: (lat: number, lng: number) => void }) {
   useMapEvents({
     click(event) {
@@ -118,11 +115,13 @@ export type MapPlace = Place & { computedRatings: ComputedRatings }
 export default function PlaceMap({
   places,
   discoveredPlaces = [],
+  searchQuery = '',
   activePlaceId,
   onActivatePlace,
 }: {
   places: MapPlace[]
   discoveredPlaces?: MapboxPlace[]
+  searchQuery?: string
   activePlaceId?: string
   onActivatePlace?: (placeId: string) => void
 }) {
@@ -177,7 +176,7 @@ export default function PlaceMap({
       center={[SAN_DIEGO_CENTER.lat, SAN_DIEGO_CENTER.lng]}
       zoom={11}
       scrollWheelZoom={false}
-      className="h-full w-full rounded-2xl"
+      className="h-full w-full"
     >
       {MAPBOX_TOKEN ? (
         <TileLayer
@@ -192,6 +191,14 @@ export default function PlaceMap({
       )}
 
       <MapController activePlace={active} markerById={markerById} />
+      <FitToSearch
+        query={searchQuery}
+        points={
+          places.length > 0
+            ? places.map((p) => [p.coordinates.lat, p.coordinates.lng])
+            : discoveredPlaces.map((p) => [p.lat, p.lng])
+        }
+      />
       <MapClickHandler onClick={discoverPlacesAt} />
 
       {clickDiscovery && (
@@ -201,19 +208,17 @@ export default function PlaceMap({
           maxWidth={320}
         >
           <div className="w-64">
-            <div className="text-sm font-semibold text-ink-900">
-              {clickDiscovery.outsideUnitedStates ? 'Outside our current coverage' : 'Places near this point'}
-            </div>
+            <h3 className="text-base">
+              {clickDiscovery.outsideUnitedStates ? 'Outside the United States' : 'Places near this point'}
+            </h3>
             {clickDiscovery.loading ? (
-              <p className="mt-2 text-xs text-ink-600">Finding nearby places…</p>
+              <p className="mt-2">Looking for places…</p>
             ) : clickDiscovery.outsideUnitedStates ? (
-              <p className="mt-2 text-xs leading-relaxed text-ink-600">
-                NeuroMaps is currently limited to places in the United States.
-              </p>
+              <p className="mt-2">NeuroMaps only covers places in the U.S. for now.</p>
             ) : clickDiscovery.error ? (
-              <p className="mt-2 text-xs leading-relaxed text-ink-600">{clickDiscovery.error}</p>
+              <p className="mt-2">{clickDiscovery.error}</p>
             ) : (
-              <div className="mt-2 grid max-h-64 gap-2 overflow-y-auto pr-1">
+              <div className="mt-2 max-h-64 divide-y divide-ink-100 overflow-y-auto">
                 {clickDiscovery.places.map((place) => {
                   const reviewedPlace = reviewedByName.get(place.name.trim().toLowerCase())
                   const params = new URLSearchParams({
@@ -229,15 +234,11 @@ export default function PlaceMap({
                     : `/add-review?${params.toString()}`
 
                   return (
-                    <div key={place.id} className="rounded-xl border border-ink-100/60 bg-sand-100 p-2.5">
-                      <div className="truncate text-xs font-semibold text-ink-900">{place.name}</div>
-                      <div className="mt-0.5 truncate text-[11px] text-ink-500">{place.address}</div>
-                      <Link
-                        to={reviewUrl}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-semibold text-sand-50 no-underline hover:bg-brand-700"
-                      >
-                        <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                        {reviewedPlace ? 'Add review' : 'Add first review'}
+                    <div key={place.id} className="py-3">
+                      <div className="font-semibold text-ink-900">{place.name}</div>
+                      <div className="text-ink-600">{place.address}</div>
+                      <Link to={reviewUrl} className="mt-1 inline-block font-semibold">
+                        {reviewedPlace ? 'Add a review' : 'Write the first review'}
                       </Link>
                     </div>
                   )
@@ -263,33 +264,21 @@ export default function PlaceMap({
         >
           <Popup>
             <div className="w-64">
-              <div className="flex flex-wrap items-center gap-2">
-                <CategoryBadge categoryId={p.categoryId} />
-              </div>
-              <div className="mt-2 text-sm font-semibold text-ink-900">{p.name}</div>
-              <div className="mt-1 text-xs text-ink-700">{p.address}</div>
-
-              <div className="mt-3 grid gap-2">
-                <RatingMeter value={p.computedRatings.overall} label="Overall" />
-              </div>
-
-              <p className="mt-3 text-xs leading-relaxed text-ink-800">{p.shortDescription}</p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link
-                  to={`/places/${p.slug}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-ink-900 px-3 py-2 text-xs font-semibold text-sand-50 no-underline shadow-sm ring-1 ring-inset ring-ink-900/10 hover:bg-ink-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  <MapPin className="h-4 w-4" aria-hidden="true" />
-                  View Full Rating
-                </Link>
-                <Link
+              <h3 className="text-lg">{p.name}</h3>
+              <div className="mt-1"><CategoryBadge categoryId={p.categoryId} /></div>
+              <div className="mt-1">{p.address}</div>
+              <RatingMeter value={p.computedRatings.overall} label="Overall" className="mt-4" />
+              {p.shortDescription && <div className="mt-4">{p.shortDescription}</div>}
+              <div className="mt-4 flex gap-2">
+                <ButtonLink to={`/places/${p.slug}`} size="sm" className="!text-white">See all ratings</ButtonLink>
+                <ButtonLink
                   to={`/add-review?place=${encodeURIComponent(p.slug)}`}
-                  className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-sand-50 no-underline shadow-sm ring-1 ring-inset ring-brand-600/10 hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  size="sm"
+                  variant="outline"
+                  className="!text-ink-900"
                 >
-                  <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-                  Add Review
-                </Link>
+                  Add a review
+                </ButtonLink>
               </div>
             </div>
           </Popup>
@@ -309,18 +298,12 @@ export default function PlaceMap({
           <Marker key={`mapbox-${place.id}`} position={[place.lat, place.lng]} icon={discoveredMarkerIcon}>
             <Popup>
               <div className="w-60">
-                <div className="text-sm font-semibold text-ink-900">{place.name}</div>
-                <div className="mt-1 text-xs text-ink-600">{place.address}</div>
-                <p className="mt-2 text-xs leading-relaxed text-ink-600">
-                  Found with Mapbox. No sensory reviews yet.
-                </p>
-                <Link
-                  to={`/add-review?${params.toString()}`}
-                  className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-sand-50 no-underline hover:bg-brand-700"
-                >
-                  <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-                  Add the first review
-                </Link>
+                <h3 className="text-lg">{place.name}</h3>
+                <div className="mt-1">{place.address}</div>
+                <div className="mt-4">Nobody has reviewed this place yet.</div>
+                <ButtonLink to={`/add-review?${params.toString()}`} size="sm" className="mt-4 !text-white">
+                  Write the first review
+                </ButtonLink>
               </div>
             </Popup>
           </Marker>

@@ -23,7 +23,7 @@ export default function RootLayout() {
       <Navbar />
       <div
         className={cn(
-          'h-1 w-full bg-brand-600/70 transition-opacity motion-reduce:transition-none',
+          'fixed inset-x-0 top-16 z-50 h-0.5 bg-brand-600 transition-opacity motion-reduce:transition-none',
           isBusy ? 'opacity-100' : 'opacity-0',
         )}
         aria-hidden="true"

@@ -1,64 +1,47 @@
-import { useId } from 'react'
+import Choice from '../ui/Choice'
 
-import { cn } from '../../lib/cn'
+const OPTIONS = [1, 2, 3, 4, 5, null] as const
 
+/** One factor to rate: what it means on the left, the 1–5 scale on the right. */
 export default function RatingRadioGroup({
   name,
   label,
   description,
+  scale,
   value,
   onChange,
 }: {
   name: string
   label: string
-  description: string
+  description?: string
+  scale: string
   value: number | null
   onChange: (value: number | null) => void
 }) {
-  const groupId = useId()
-  const options = [
-    { value: 1, label: '1' },
-    { value: 2, label: '2' },
-    { value: 3, label: '3' },
-    { value: 4, label: '4' },
-    { value: 5, label: '5' },
-    { value: null, label: 'N/A' },
-  ] as const
-
   return (
-    <fieldset className="grid gap-2.5">
-      <div>
-        <legend className="text-sm font-semibold text-ink-900">{label}</legend>
-        <p className="mt-0.5 text-xs leading-relaxed text-ink-500">{description}</p>
-      </div>
-      <div className="grid grid-cols-6 gap-1.5" role="radiogroup" aria-labelledby={groupId}>
-        <span id={groupId} className="sr-only">{label}</span>
-        {options.map((option) => (
-          <label
-            key={option.label}
-            className={cn(
-              'cursor-pointer rounded-lg py-2 text-center text-sm font-semibold ring-1 ring-inset transition-colors focus-within:ring-2 focus-within:ring-brand-500 motion-reduce:transition-none select-none',
-              value === option.value
-                ? 'bg-brand-600 text-sand-50 ring-brand-700/20'
-                : 'bg-sand-100 text-ink-700 ring-ink-100/60 hover:bg-sand-200 hover:text-ink-900',
-            )}
-          >
-            <input
+    <fieldset>
+      <legend className="sr-only">{label}</legend>
+      <div className="grid gap-4 md:grid-cols-2 md:items-center md:gap-8">
+        <div>
+          <div className="font-semibold text-ink-900" aria-hidden="true">{label}</div>
+          {description && <p className="mt-1 text-sm text-ink-600">{description}</p>}
+          <p className="text-sm text-ink-600">{scale}</p>
+        </div>
+        <div className="grid grid-cols-6 gap-2">
+          {OPTIONS.map((option) => (
+            <Choice
+              key={option ?? 'na'}
               type="radio"
               name={name}
-              value={option.value ?? 'na'}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-      <div className="flex items-center justify-between text-[10px] font-medium text-ink-400">
-        <span>1 = challenging</span>
-        <span>N/A = not applicable</span>
-        <span>5 = calm / supportive</span>
+              value={option ?? 'na'}
+              checked={value === option}
+              onChange={() => onChange(option)}
+              className="px-0"
+            >
+              {option ?? 'N/A'}
+            </Choice>
+          ))}
+        </div>
       </div>
     </fieldset>
   )

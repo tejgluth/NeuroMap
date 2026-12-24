@@ -1,9 +1,8 @@
-import { AlertTriangle, RefreshCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom'
 
 import Seo from '../components/seo/Seo'
-import Container from '../components/ui/Container'
+import NarrowPage from '../components/ui/NarrowPage'
 import { Button, ButtonLink } from '../components/ui/Button'
 import { hasRetriedCurrentUrl, markCurrentUrlRetried } from '../lib/assetRecovery'
 
@@ -68,34 +67,26 @@ export default function ErrorPage() {
       : 'The page could not load correctly. You can reload the page or return to the map.'
 
   return (
-    <main className="min-h-dvh bg-sand-50 py-20">
+    <main>
       <Seo title={title} noindex />
-      <Container>
-        <div className="mx-auto max-w-lg rounded-3xl border border-ink-100 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
-            {isRecovering ? (
-              <RefreshCcw className="h-7 w-7 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-            ) : (
-              <AlertTriangle className="h-7 w-7" aria-hidden="true" />
-            )}
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-900">{title}</h1>
-          <p className="mt-3 text-ink-600">{description}</p>
-          {!isRecovering && message ? (
-            <p className="mt-4 rounded-2xl bg-sand-100 px-4 py-3 text-sm text-ink-600">
-              Error reference: {isMissingAsset ? 'stale site asset' : 'route load failure'}
-            </p>
-          ) : null}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Button type="button" variant="primary" onClick={() => window.location.reload()}>
-              Reload page
-            </Button>
-            <ButtonLink to="/map" variant="ghost">
-              Explore Map
-            </ButtonLink>
-          </div>
+      <NarrowPage
+        title={title}
+        intro={
+          <>
+            <p>{description}</p>
+            {!isRecovering && message ? (
+              <p className="text-sm text-ink-600">
+                Error reference: {isMissingAsset ? 'stale site asset' : 'route load failure'}
+              </p>
+            ) : null}
+          </>
+        }
+      >
+        <div className="flex flex-wrap gap-4">
+          <Button type="button" onClick={() => window.location.reload()}>Reload page</Button>
+          <ButtonLink to="/map" variant="outline">Go to the map</ButtonLink>
         </div>
-      </Container>
+      </NarrowPage>
     </main>
   )
 }

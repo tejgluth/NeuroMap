@@ -2,50 +2,38 @@ import { Link, type LinkProps } from 'react-router-dom'
 
 import { cn } from '../../lib/cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
-type Size = 'sm' | 'md' | 'lg'
+type Variant = 'primary' | 'outline' | 'danger'
+type Size = 'sm' | 'md'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold no-underline shadow-sm ring-1 ring-inset transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border font-semibold no-underline transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50'
 
 const variantStyles: Record<Variant, string> = {
-  primary: 'bg-ink-900 text-sand-50 ring-ink-900/10 hover:bg-ink-800',
-  secondary: 'bg-brand-600 text-sand-50 ring-brand-600/10 hover:bg-brand-700',
-  ghost: 'bg-sand-50 text-ink-900 ring-ink-100/60 hover:bg-sand-100',
+  primary: 'border-brand-700 bg-brand-700 text-white hover:border-brand-800 hover:bg-brand-800',
+  outline: 'border-ink-400 bg-white text-ink-900 hover:border-ink-900',
+  danger: 'border-red-700 bg-red-700 text-white hover:border-red-800 hover:bg-red-800',
 }
 
 const sizeStyles: Record<Size, string> = {
-  sm: 'px-3 py-1.5 text-sm',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-3 text-base',
+  sm: 'h-9 px-3 text-sm',
+  md: 'h-11 px-4 text-base',
 }
 
-function buttonClassName({
-  variant = 'primary',
-  size = 'md',
-  className,
-}: {
-  variant?: Variant
-  size?: Size
-  className?: string
-}) {
+type ButtonStyle = { variant?: Variant; size?: Size }
+
+function buttonClassName({ variant = 'primary', size = 'md', className }: ButtonStyle & { className?: string }) {
   return cn(base, variantStyles[variant], sizeStyles[size], className)
 }
 
-export function ButtonLink({
-  variant = 'primary',
-  size = 'md',
-  className,
-  ...props
-}: LinkProps & { variant?: Variant; size?: Size }) {
+export function ButtonLink({ variant, size, className, ...props }: LinkProps & ButtonStyle) {
   return <Link {...props} className={buttonClassName({ variant, size, className })} />
 }
 
 export function Button({
-  variant = 'primary',
-  size = 'md',
+  variant,
+  size,
   className,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyle) {
   return <button {...props} className={buttonClassName({ variant, size, className })} />
 }

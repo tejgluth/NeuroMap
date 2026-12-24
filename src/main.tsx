@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import 'leaflet/dist/leaflet.css'
+import '@fontsource-variable/atkinson-hyperlegible-next'
 import './index.css'
 import App from './app/App'
 import { AuthProvider } from './contexts/AuthContext'
